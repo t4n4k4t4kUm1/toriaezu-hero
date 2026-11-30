@@ -4,6 +4,7 @@ import { levelFromXp } from './config/level'
 import { NameForm } from './features/auth/NameForm'
 import { useAuth } from './features/auth/useAuth'
 import { Campfire } from './features/campfire/Campfire'
+import { PeoplePanel } from './features/campfire/PeoplePanel'
 import { PrivacyToggle } from './features/campfire/PrivacyToggle'
 import { useCampfire } from './features/campfire/useCampfire'
 import { ChallengeDialog } from './features/quests/ChallengeDialog'
@@ -98,6 +99,10 @@ function Home({
                 onReturn={session.end}
               />
             )}
+            <PeoplePanel
+              onlineOthers={campfire.onlineOthers}
+              hiddenQuestingCount={campfire.hiddenQuestingCount}
+            />
             <Campfire campers={campfire.campers} connected={campfire.connected} status={campfire.status} />
             <PrivacyToggle profile={profile} onChange={onProfileChange} />
           </section>

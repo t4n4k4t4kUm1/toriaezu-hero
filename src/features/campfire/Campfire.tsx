@@ -1,6 +1,7 @@
 // 焚き火エリア：焚き火と、その周りにいる人たち
 // （MVPでは文字とカードだけ。本番ではアバターを焚き火の周りに並べる）
-import { formatAgo, formatDuration, useNow } from '../../lib/time'
+import { useNow } from '../../lib/time'
+import { camperStatusText } from './camperStatus'
 import type { Camper } from './useCampfire'
 
 type Props = {
@@ -31,15 +32,7 @@ export function Campfire({ campers, connected, status }: Props) {
               {c.name}
               {c.isMe && '（あなた）'}
             </span>
-            <span className="camper-status small">
-              {c.status === 'questing' &&
-                `${c.questTitle ?? 'クエスト'}に挑戦中（${formatDuration(
-                  c.questStartedAt ? (now - Date.parse(c.questStartedAt)) / 1000 : 0,
-                )}）`}
-              {c.status === 'online' && 'オンライン'}
-              {c.status === 'offline' &&
-                `オフライン・${c.lastActiveAt ? formatAgo(now - Date.parse(c.lastActiveAt)) : ''}`}
-            </span>
+            <span className="camper-status small">{camperStatusText(c, now)}</span>
           </li>
         ))}
       </ul>

@@ -10,8 +10,10 @@ import { supabase } from '../../lib/supabase'
 import type { Profile } from '../../types/profile'
 import type { SessionWithTitle } from '../../types/quest'
 
-/** 焚き火に表示する人数の上限（自分を含む） */
-const MAX_CAMPERS = 15
+/** 焚き火に表示する人数の上限（自分を含む）。頭の上の文字が読めるのは5人まで */
+const MAX_CAMPERS = 5
+/** 「最近来た人」を読み込む人数 */
+const RECENT_LIMIT = 15
 /** 最終オンライン時刻を更新する間隔・オフラインの人を読み直す間隔 */
 const REFRESH_MS = 60 * 1000
 
@@ -68,7 +70,7 @@ export function useCampfire(profile: Profile, active: SessionWithTitle | null) {
 
   // オフラインの人（最近来た人）を読み込む
   const refreshRecent = useCallback(async () => {
-    const { data } = await supabase.rpc('get_recent_campers', { p_limit: MAX_CAMPERS })
+    const { data } = await supabase.rpc('get_recent_campers', { p_limit: RECENT_LIMIT })
     if (data) setRecent(data as RecentRow[])
   }, [])
 
@@ -137,7 +139,9 @@ export function useCampfire(profile: Profile, active: SessionWithTitle | null) {
   }, [profile.id, refreshRecent])
 
   // 4) 表示用にまとめる：自分 → 挑戦中 → オンライン → オフライン（最近の順）
-  const campers = useMemo<Camper[]>(() => {
+  //    ※ フレンド機能ができたら「挑戦中のフレンド → 挑戦中のほかの人 → オンラインのフレンド
+  //       → オンラインのほかの人 → オフラインのフレンド」の順にする
+  const everyone = useMemo<Camper[]>(() => {
     const me: Camper = {
       id: profile.id,
       name: profile.name,
@@ -174,8 +178,18 @@ export function useCampfire(profile: Profile, active: SessionWithTitle | null) {
         lastActiveAt: r.last_active_at,
       })
     }
-    return [me, ...others].slice(0, MAX_CAMPERS)
+    return [me, ...others]
   }, [profile.id, profile.name, active, online, recent])
 
-  return { campers, connected: subscribed, status }
+  // 焚き火に座る5人
+  const campers = everyone.slice(0, MAX_CAMPERS)
+  // 自分以外でオンラインの人全員（「みんなの様子」の一覧用）
+  const onlineOthers = everyone.filter((c) => !c.isMe && c.status !== 'offline')
+  // 焚き火に入りきらなかった、挑戦中の人の数
+  const shownIds = new Set(campers.map((c) => c.id))
+  const hiddenQuestingCount = onlineOthers.filter(
+    (c) => c.status === 'questing' && !shownIds.has(c.id),
+  ).length
+
+  return { campers, onlineOthers, hiddenQuestingCount, connected: subscribed, status }
 }

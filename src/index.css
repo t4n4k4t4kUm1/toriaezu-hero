@@ -316,3 +316,18 @@ header {
   align-items: center;
   opacity: 0.8;
 }
+
+/* みんなの様子 */
+.people-button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.camper-row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.camper-row.questing .camper-status {
+  color: var(--accent);
+}
