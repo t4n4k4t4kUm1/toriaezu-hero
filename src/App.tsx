@@ -12,6 +12,8 @@ import { QuestActions } from './features/quests/QuestActions'
 import { QuestListPage } from './features/quests/QuestListPage'
 import { ReserveDialog } from './features/quests/ReserveDialog'
 import { useQuests } from './features/quests/useQuests'
+import { HowToPlay } from './features/guide/HowToPlay'
+import { hasSeenHowToPlay } from './features/guide/seen'
 import { QuestSessionPanel } from './features/session/QuestSessionPanel'
 import { ReturnResult } from './features/session/ReturnResult'
 import { useQuestSession } from './features/session/useQuestSession'
@@ -57,6 +59,8 @@ function Home({
   const campfire = useCampfire(profile, session.active)
   const [page, setPage] = useState<Page>('home')
   const [dialog, setDialog] = useState<Dialog>(null)
+  // 初めて来た人には、遊び方を自動で見せる
+  const [showGuide, setShowGuide] = useState(() => !hasSeenHowToPlay())
 
   const busy = session.loading || session.active !== null
 
@@ -78,7 +82,12 @@ function Home({
         <button className={page === 'quests' ? 'active' : ''} onClick={() => setPage('quests')}>
           クエスト一覧
         </button>
+        <button onClick={() => setShowGuide(true)} aria-label="遊び方">
+          ？ 遊び方
+        </button>
       </nav>
+
+      {showGuide && <HowToPlay onClose={() => setShowGuide(false)} />}
 
       {(session.error || quests.error) && (
         <p className="error">エラー：{session.error ?? quests.error}</p>

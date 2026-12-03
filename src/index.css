@@ -331,3 +331,18 @@ header {
 .camper-row.questing .camper-status {
   color: var(--accent);
 }
+
+/* 遊び方 */
+.how-to-play {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+.how-to-play p {
+  margin: 4px 0;
+}
+.page-dots {
+  text-align: center;
+}
