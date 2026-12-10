@@ -1,5 +1,5 @@
-// 「みんなの様子」：焚き火に入りきらない人も含めた、オンラインの人の一覧
-// （本番デザインでは画面左上のアイコンから開く「フレンド一覧」の中に入れる）
+// 左上の「フレンド／みんな」アイコンと、その一覧
+// （フレンド機能ができるまでは「最近来たみんな」を表示する）
 import { useState } from 'react'
 import { Modal } from '../../components/Modal'
 import { useNow } from '../../lib/time'
@@ -18,10 +18,10 @@ export function PeoplePanel({ onlineOthers, hiddenQuestingCount }: Props) {
 
   return (
     <>
-      <button className="people-button" onClick={() => setOpen(true)}>
-        👥 みんな
+      <button className="icon-tile" onClick={() => setOpen(true)} aria-label="みんなの様子">
+        <span aria-hidden="true">👥</span>
         {/* 開かなくても「誰かががんばっている」ことが分かるように、挑戦中の人数をバッジで出す */}
-        {questingCount > 0 && <span className="badge">{questingCount}人が挑戦中</span>}
+        {questingCount > 0 && <span className="tile-badge">{questingCount}人が挑戦中</span>}
       </button>
 
       {open && (

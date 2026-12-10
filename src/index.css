@@ -346,3 +346,323 @@ header {
 .page-dots {
   text-align: center;
 }
+
+/* =========================================================
+   本番デザイン（v0.2〜）：ホームの焚き火シーンと挑戦中の画面
+   ========================================================= */
+.home,
+.quest-scene {
+  --night-top: #1d2547;
+  --night-bottom: #34406e;
+  --ground: #3e4a36;
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #f4f1e8;
+  background: linear-gradient(var(--night-top), var(--night-bottom) 42%, var(--ground) 42%);
+  padding: 12px;
+  box-sizing: border-box;
+}
+.home .muted,
+.quest-scene .muted {
+  opacity: 0.75;
+}
+
+/* 上の段：左にフレンド／みんな、右にクエスト一覧と設定 */
+.home-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.home-top-right {
+  display: flex;
+  gap: 8px;
+}
+.icon-tile {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  font-size: 1.6rem;
+  border-radius: 12px;
+  border: 3px solid #111;
+  background: #fffaf0;
+  padding: 0;
+}
+.tile-badge {
+  position: absolute;
+  top: -10px;
+  left: 30px;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #111;
+  background: var(--accent);
+  color: #111;
+}
+
+/* 空：右側に「今日の予約」の看板 */
+.sky {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 70px;
+  margin-top: 4px;
+}
+.signboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 14px;
+  border: 3px solid #111;
+  border-radius: 8px;
+  background: #ebc896;
+  color: #111;
+  box-shadow: 0 10px 0 -6px #c99a63; /* 看板の柱っぽく */
+}
+.sign-title {
+  font-size: 0.8rem;
+}
+.sign-count {
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+/* 焚き火シーン：5つの席を％で配置する */
+.camp-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.fire {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  filter: drop-shadow(0 0 18px rgba(255, 150, 40, 0.8));
+  animation: flicker 3s ease-in-out infinite;
+  z-index: 3;
+}
+@keyframes flicker {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -52%) scale(1.04); }
+}
+.seat {
+  position: absolute;
+  width: 34%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.seat.back { z-index: 1; }
+.seat.front { z-index: 4; }
+.avatar {
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.avatar.flip {
+  transform: scaleX(-1);
+}
+.seat.questing .avatar {
+  filter: brightness(0.55); /* 挑戦中＝クエストに出かけていて、ここにはいない */
+}
+.nameplate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-bottom: -4%;
+  position: relative;
+  z-index: 5; /* 名前は、ほかの人の絵より手前に */
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  max-width: 100%;
+}
+.nameplate .name {
+  font-size: 0.85rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.nameplate .lv {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 2px solid #111;
+  background: #fff0c8;
+  color: #111;
+  font-size: 0.7rem;
+  text-shadow: none;
+}
+.xpbar {
+  display: block;
+  width: 80px;
+  height: 6px;
+  border: 2px solid #111;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.xpbar > span {
+  display: block;
+  height: 100%;
+  background: #5aaaff;
+}
+.nameplate .status {
+  font-size: 0.68rem;
+  opacity: 0.9;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 長いクエスト名は「…」で切る */
+  max-width: 100%;
+}
+.nameplate .status.time {
+  font-variant-numeric: tabular-nums;
+}
+.seat.questing .status {
+  color: var(--accent);
+}
+.scene-note {
+  position: absolute;
+  bottom: 4px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* 下の段：大きなボタン2つ（親指が届く位置） */
+.home-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.home-buttons button {
+  font-size: 0.95rem;
+  padding: 14px 6px;
+  white-space: nowrap;
+  border: 3px solid #111;
+  border-radius: 12px;
+  background: #b2f2bb;
+  color: #111;
+}
+
+/* クエスト一覧などのページ */
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.back-button {
+  margin-bottom: 8px;
+}
+
+/* ---------- 挑戦中の画面 ---------- */
+.quest-scene {
+  --night-top: #151a33;
+  --night-bottom: #262c4d;
+  --ground: #353f2e;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+.quest-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.quest-title {
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quest-timer {
+  font-size: 0.95rem; /* タイマーは小さめ・目立たせない */
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.battle {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 30%;
+}
+.battle .hero {
+  width: 46%;
+  height: auto;
+  animation: bob 3s ease-in-out infinite;
+}
+.battle .monster {
+  position: relative;
+  width: 44%;
+  aspect-ratio: 480 / 608;
+  animation: bob 3.4s ease-in-out infinite;
+}
+.battle .monster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.5s ease; /* 絵の切り替えはフェードで静かに */
+}
+.battle .monster img.shown {
+  opacity: 1;
+}
+/* その場でゆっくり上下するだけ（画面を横切る・拡大縮小・点滅はしない） */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chest-chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 2px solid #111;
+  color: #111;
+  transition: background-color 2.5s ease;
+}
+.chest-chip.wood { background: #c99a63; }
+.chest-chip.silver { background: #d8dde6; }
+.chest-chip.gold { background: #f2c94c; }
+.quest-scene .strong {
+  font-weight: bold;
+}
+.quest-scene > .primary {
+  border: 3px solid #111;
+  border-radius: 12px;
+  background: #b2f2bb;
+  color: #111;
+}
+.still-toggle {
+  align-self: center;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #fff6;
+  border-radius: 999px;
+}
+
+/* 静止モード・端末で「視差効果を減らす」設定のときは、動きを止める */
+.quest-scene.still .hero,
+.quest-scene.still .monster {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fire,
+  .battle .hero,
+  .battle .monster {
+    animation: none;
+  }
+}

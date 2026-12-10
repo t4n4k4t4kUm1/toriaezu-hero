@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { APP_CATCHPHRASE, APP_NAME, APP_VERSION } from './config/app'
-import { levelFromXp } from './config/level'
+import { levelProgress } from './config/level'
 import { NameForm } from './features/auth/NameForm'
 import { useAuth } from './features/auth/useAuth'
 import { Campfire } from './features/campfire/Campfire'
 import { PeoplePanel } from './features/campfire/PeoplePanel'
-import { PrivacyToggle } from './features/campfire/PrivacyToggle'
 import { useCampfire } from './features/campfire/useCampfire'
 import { ChallengeDialog } from './features/quests/ChallengeDialog'
 import { QuestActions } from './features/quests/QuestActions'
@@ -17,6 +16,7 @@ import { hasSeenHowToPlay } from './features/guide/seen'
 import { QuestSessionPanel } from './features/session/QuestSessionPanel'
 import { ReturnResult } from './features/session/ReturnResult'
 import { useQuestSession } from './features/session/useQuestSession'
+import { SettingsPanel } from './features/settings/SettingsPanel'
 import { isSupabaseConfigured } from './lib/supabase'
 import type { Profile } from './types/profile'
 
@@ -25,10 +25,13 @@ export default function App() {
 
   return (
     <main className="app">
-      <header>
-        <h1>{APP_NAME}</h1>
-        <p className="catchphrase">{APP_CATCHPHRASE}</p>
-      </header>
+      {/* タイトルは、ログイン前（タイトル画面）だけに出す */}
+      {state.status !== 'ready' && (
+        <header>
+          <h1>{APP_NAME}</h1>
+          <p className="catchphrase">{APP_CATCHPHRASE}</p>
+        </header>
+      )}
 
       {!isSupabaseConfigured && <p className="error">Supabase が未設定です（.env.local を確認）</p>}
 
@@ -38,7 +41,7 @@ export default function App() {
 
       {state.status === 'ready' && <Home profile={state.profile} onProfileChange={patchProfile} />}
 
-      <footer className="version">v{APP_VERSION}</footer>
+      {state.status !== 'ready' && <footer className="version">v{APP_VERSION}</footer>}
     </main>
   )
 }
@@ -63,6 +66,7 @@ function Home({
   const [showGuide, setShowGuide] = useState(() => !hasSeenHowToPlay())
 
   const busy = session.loading || session.active !== null
+  const { level, progress } = levelProgress(profile.xp)
 
   async function startQuest(title: string) {
     const ok = await session.start(title)
@@ -72,85 +76,91 @@ function Home({
     }
   }
 
+  const errorMessage = session.error ?? quests.error
+
   return (
     <>
-      {/* メニュー */}
-      <nav className="tabs">
-        <button className={page === 'home' ? 'active' : ''} onClick={() => setPage('home')}>
-          キャンプ
-        </button>
-        <button className={page === 'quests' ? 'active' : ''} onClick={() => setPage('quests')}>
-          クエスト一覧
-        </button>
-        <button onClick={() => setShowGuide(true)} aria-label="遊び方">
-          ？ 遊び方
-        </button>
-      </nav>
-
       {showGuide && <HowToPlay onClose={() => setShowGuide(false)} />}
+      {errorMessage && <p className="error">エラー：{errorMessage}</p>}
 
-      {(session.error || quests.error) && (
-        <p className="error">エラー：{session.error ?? quests.error}</p>
-      )}
-
-      {page === 'home' && (
-        <div className="layout">
-          {/* 焚き火キャンプエリア（スマホ：上 / PC：左） */}
-          <section className="camp-area">
-            <p>ようこそ、{profile.name} さん</p>
-            <p>
-              Lv.{levelFromXp(profile.xp)} ／ XP {profile.xp}
-            </p>
-            {session.active && (
-              <QuestSessionPanel
-                session={session.active}
-                elapsedSec={session.elapsedSec}
-                onReturn={session.end}
-              />
-            )}
+      {/* S2 クエスト挑戦中：挑戦中はこの画面だけを出す */}
+      {session.active ? (
+        <QuestSessionPanel
+          session={session.active}
+          elapsedSec={session.elapsedSec}
+          onReturn={session.end}
+        />
+      ) : page === 'home' ? (
+        /* S1 ホーム（焚き火） */
+        <div className="home">
+          <div className="home-top">
             <PeoplePanel
               onlineOthers={campfire.onlineOthers}
               hiddenQuestingCount={campfire.hiddenQuestingCount}
             />
-            <Campfire campers={campfire.campers} connected={campfire.connected} status={campfire.status} />
-            <PrivacyToggle profile={profile} onChange={onProfileChange} />
-          </section>
+            <div className="home-top-right">
+              <button className="icon-tile" onClick={() => setPage('quests')} aria-label="クエスト一覧">
+                <span aria-hidden="true">⚔️</span>
+              </button>
+              <SettingsPanel
+                profile={profile}
+                onProfileChange={onProfileChange}
+                onShowGuide={() => setShowGuide(true)}
+              />
+            </div>
+          </div>
 
-          {/* クエストエリア（スマホ：下 / PC：右） */}
-          <QuestActions
+          <div className="sky">
+            <QuestActions busy={busy} todayReservations={quests.todayReservations} onStart={startQuest} />
+          </div>
+
+          <Campfire
+            campers={campfire.campers}
+            connected={campfire.connected}
+            status={campfire.status}
+            myLevel={level}
+            myProgress={progress}
+          />
+
+          <div className="home-buttons">
+            <button
+              className="primary big"
+              disabled={busy}
+              onClick={() => setDialog({ kind: 'challenge', title: '' })}
+            >
+              クエストに挑戦！
+            </button>
+            <button className="big" onClick={() => setDialog({ kind: 'reserve', title: '' })}>
+              クエストを予約
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* P4 クエスト一覧 */
+        <div className="page">
+          <button className="back-button" onClick={() => setPage('home')}>
+            ← キャンプに戻る
+          </button>
+          <QuestListPage
+            quests={quests.quests}
+            upcomingReservations={quests.upcomingReservations}
+            missedReservations={quests.missedReservations}
             busy={busy}
-            todayReservations={quests.todayReservations}
-            pinnedQuests={quests.pinnedQuests}
-            onOpenChallenge={(title = '') => setDialog({ kind: 'challenge', title })}
-            onOpenReserve={() => setDialog({ kind: 'reserve', title: '' })}
             onStart={startQuest}
+            onReserve={(title) => setDialog({ kind: 'reserve', title })}
+            onTogglePin={quests.togglePin}
+            onCancelReservation={quests.cancelReservation}
           />
         </div>
       )}
 
-      {page === 'quests' && (
-        <QuestListPage
-          quests={quests.quests}
-          upcomingReservations={quests.upcomingReservations}
-          missedReservations={quests.missedReservations}
-          busy={busy}
-          onStart={startQuest}
-          onReserve={(title) => setDialog({ kind: 'reserve', title })}
-          onTogglePin={quests.togglePin}
-          onCancelReservation={quests.cancelReservation}
-        />
-      )}
-
-      {/* 報酬受け取りモーダル（帰還後・受け取っていない報酬があるとき） */}
+      {/* S3 報酬受け取り（帰還後・受け取っていない報酬があるとき） */}
       {session.unclaimed && !session.active && (
         <ReturnResult
           key={session.unclaimed.id}
           session={session.unclaimed}
           xpBefore={profile.xp}
-          onClaim={async (memo, declaredSec) => {
-            const r = await session.claim(memo, declaredSec)
-            return r
-          }}
+          onClaim={(memo, declaredSec) => session.claim(memo, declaredSec)}
           onDone={(r) => {
             if (r) onProfileChange({ xp: r.xp })
             void session.closeReward()
@@ -161,6 +171,7 @@ function Home({
       {dialog?.kind === 'challenge' && (
         <ChallengeDialog
           recentQuests={quests.recentQuests}
+          pinnedQuests={quests.pinnedQuests}
           initialTitle={dialog.title}
           onSubmit={startQuest}
           onClose={() => setDialog(null)}

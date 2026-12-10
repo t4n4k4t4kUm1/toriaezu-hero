@@ -6,13 +6,14 @@ import { RecentQuestChips } from './RecentQuestChips'
 
 type Props = {
   recentQuests: Quest[]
+  pinnedQuests?: Quest[]
   /** 最初から入れておくクエスト名（ピン留めから開いたとき） */
   initialTitle?: string
   onSubmit: (title: string) => Promise<void>
   onClose: () => void
 }
 
-export function ChallengeDialog({ recentQuests, initialTitle = '', onSubmit, onClose }: Props) {
+export function ChallengeDialog({ recentQuests, pinnedQuests = [], initialTitle = '', onSubmit, onClose }: Props) {
   const [title, setTitle] = useState(initialTitle)
   const [sending, setSending] = useState(false)
   const trimmed = title.trim()
@@ -38,6 +39,7 @@ export function ChallengeDialog({ recentQuests, initialTitle = '', onSubmit, onC
           autoComplete="off"
           autoFocus
         />
+        <RecentQuestChips quests={pinnedQuests} onPick={setTitle} label="📌 ピン留め：" />
         <RecentQuestChips quests={recentQuests} onPick={setTitle} />
         <button type="submit" className="primary big" disabled={!trimmed || sending}>
           挑戦！

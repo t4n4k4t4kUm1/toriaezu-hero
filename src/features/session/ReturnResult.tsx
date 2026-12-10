@@ -44,11 +44,11 @@ export function ReturnResult({ session, xpBefore, onClaim, onDone }: Props) {
   // ----- 1分未満で帰還したとき -----
   if (!struck) {
     return (
-      <Modal title="キャンプに帰還した">
+      <Modal title="偵察完了！">
         <div className="reward">
           <p>「{session.title}」 {formatDuration(recorded)}</p>
-          <p>先制攻撃の前に帰還した。今回は宝箱なし。</p>
-          <p className="muted small">次は1分だけ粘ってみよう。記録はちゃんと残っているよ。</p>
+          <p>クエストを開いただけでもえらい！</p>
+          <p className="muted small">1分続けると先制攻撃が決まって、宝箱が手に入るよ。</p>
           <button
             className="primary big full"
             disabled={sending}

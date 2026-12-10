@@ -1,6 +1,8 @@
 // XP からレベルを計算する（レベルはDBに保存しない）。
 // 暫定ルール：次のレベルまでに必要なXPが 100, 200, 300 ... と増えていく。
-export function levelFromXp(xp: number): number {
+
+/** レベルと、今のレベルの中での進み具合（0〜1） */
+export function levelProgress(xp: number): { level: number; progress: number } {
   let level = 1
   let need = 100
   let rest = xp
@@ -9,5 +11,9 @@ export function levelFromXp(xp: number): number {
     level += 1
     need += 100
   }
-  return level
+  return { level, progress: rest / need }
+}
+
+export function levelFromXp(xp: number): number {
+  return levelProgress(xp).level
 }
