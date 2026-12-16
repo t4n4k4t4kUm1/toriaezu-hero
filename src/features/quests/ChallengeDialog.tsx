@@ -1,6 +1,8 @@
 // 「クエストに挑戦」：クエスト名を入れて「挑戦！」
 import { useState, type FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
+import { CHEST_LABEL, CHEST_PREVIEW } from '../../config/rewards'
+import { ChestArt } from '../session/ChestArt'
 import type { Quest } from '../../types/quest'
 import { RecentQuestChips } from './RecentQuestChips'
 
@@ -11,9 +13,18 @@ type Props = {
   initialTitle?: string
   onSubmit: (title: string) => Promise<void>
   onClose: () => void
+  /** 図鑑でまだ見つけていないアイテムの数 */
+  undiscovered?: number
 }
 
-export function ChallengeDialog({ recentQuests, pinnedQuests = [], initialTitle = '', onSubmit, onClose }: Props) {
+export function ChallengeDialog({
+  recentQuests,
+  pinnedQuests = [],
+  initialTitle = '',
+  onSubmit,
+  onClose,
+  undiscovered,
+}: Props) {
   const [title, setTitle] = useState(initialTitle)
   const [sending, setSending] = useState(false)
   const trimmed = title.trim()
@@ -41,6 +52,20 @@ export function ChallengeDialog({ recentQuests, pinnedQuests = [], initialTitle 
         />
         <RecentQuestChips quests={pinnedQuests} onPick={setTitle} label="📌 ピン留め：" />
         <RecentQuestChips quests={recentQuests} onPick={setTitle} />
+        {/* 挑戦する前に「何がもらえるか」を見せる */}
+        <div className="chest-ladder" aria-label="宝箱の中身">
+          {CHEST_PREVIEW.map((c) => (
+            <div key={c.rank} className="ladder-step">
+              <ChestArt rank={c.rank} />
+              <span className="ladder-at">{c.at}</span>
+              <span className="ladder-name">{CHEST_LABEL[c.rank]}</span>
+              <span className="ladder-text">{c.text}</span>
+            </div>
+          ))}
+        </div>
+        {undiscovered !== undefined && undiscovered > 0 && (
+          <p className="muted small center">まだ見ぬアイテムが {undiscovered}個 眠っている…</p>
+        )}
         <button type="submit" className="primary big" disabled={!trimmed || sending}>
           挑戦！
         </button>

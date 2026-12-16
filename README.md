@@ -5,6 +5,7 @@
 1分だけ手をつければ報酬がもらえる、作業サポートWebアプリ（授業「ソフトウェアクリエイション」後半の課題）。
 
 - 公開URL：https://toriaezu-hero-nine.vercel.app/
+- **このブランチ（claude/sandbox）は Claude が主体で発展させた試作版：[docs/claude-version.md](docs/claude-version.md)**
 - 仕様書：[docs/spec.md](docs/spec.md)
 - 実装計画書：[docs/plan.md](docs/plan.md)
 
@@ -19,6 +20,7 @@
 ## 動かし方
 
 1. `.env.example` をコピーして `.env.local` を作り、Supabase の URL とキーを入れる
+   （作らなければ、ブラウザだけで動く **デモモード** になる。URL に `?demo=1` を付けても切り替えられる）
 2. `npm install`
 3. `npm run dev`
 

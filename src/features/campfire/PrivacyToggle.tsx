@@ -1,6 +1,6 @@
 // 「ほかの人にクエスト名を見せない」の切り替え
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { backend } from '../../backend'
 import type { Profile } from '../../types/profile'
 
 type Props = {
@@ -14,12 +14,13 @@ export function PrivacyToggle({ profile, onChange }: Props) {
   async function toggle() {
     const next = !profile.hide_quest_title
     setSaving(true)
-    const { error } = await supabase
-      .from('profiles')
-      .update({ hide_quest_title: next })
-      .eq('id', profile.id)
+    try {
+      await backend.setHideQuestTitle(next)
+      onChange({ hide_quest_title: next })
+    } catch {
+      // 保存に失敗したら、チェックは元のまま
+    }
     setSaving(false)
-    if (!error) onChange({ hide_quest_title: next })
   }
 
   return (

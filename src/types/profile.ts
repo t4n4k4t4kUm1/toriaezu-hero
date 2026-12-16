@@ -5,6 +5,7 @@ export type Profile = {
   avatar_type: string
   xp: number
   hide_quest_title: boolean // ほかの人にクエスト名を見せない
+  decor: Record<string, string> // ホームの飾り：飾り場所 → アイテムID
   created_at: string
   last_active_at: string
 }

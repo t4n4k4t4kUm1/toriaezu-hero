@@ -1,8 +1,10 @@
 // クエストの種類と予約をまとめて管理する「フック」
 import { useCallback, useEffect, useState } from 'react'
+import { backend } from '../../backend'
 import { todayLocal } from '../../lib/date'
-import { supabase } from '../../lib/supabase'
 import type { Quest, QuestReservation, ReservationWithTitle, ReserveInput } from '../../types/quest'
+
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export function useQuests() {
   const [quests, setQuests] = useState<Quest[]>([])
@@ -10,49 +12,31 @@ export function useQuests() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // サーバーから読み直す（挑戦・帰還・予約のあとにも呼ぶ）
+  // 読み直す（挑戦・帰還・予約のあとにも呼ぶ）
   const refresh = useCallback(async () => {
-    const today = todayLocal()
-    const [q, r] = await Promise.all([
-      supabase
-        .from('quests')
-        .select('*')
-        .order('last_attempted_at', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false }),
-      // 未達成の予約すべて＋今日の達成済み予約
-      supabase
-        .from('quest_reservations')
-        .select('*')
-        .or(`fulfilled_at.is.null,scheduled_date.eq.${today}`)
-        .order('scheduled_date')
-        .order('scheduled_time', { nullsFirst: false }),
-    ])
-    if (q.error || r.error) {
-      setError((q.error ?? r.error)!.message)
-    } else {
-      setQuests(q.data ?? [])
-      setReservations(r.data ?? [])
+    try {
+      const [q, r] = await Promise.all([backend.listQuests(), backend.listReservations(todayLocal())])
+      setQuests(q)
+      setReservations(r)
       setError(null)
+    } catch (e) {
+      setError(message(e))
     }
     setLoading(false)
   }, [])
 
   useEffect(() => {
-    // 初回の読み込み（状態の更新はサーバーの返事を待ってから行われる）
+    // 初回の読み込み（状態の更新は返事を待ってから行われる）
     // oxlint-disable-next-line react/set-state-in-effect
     void refresh()
   }, [refresh])
 
   const reserve = useCallback(
     async (input: ReserveInput) => {
-      const { error } = await supabase.rpc('reserve_quest', {
-        p_title: input.title,
-        p_date: input.date,
-        p_time: input.time,
-        p_trigger: input.trigger,
-      })
-      if (error) {
-        setError(error.message)
+      try {
+        await backend.reserve(input)
+      } catch (e) {
+        setError(message(e))
         return false
       }
       await refresh()
@@ -62,21 +46,21 @@ export function useQuests() {
   )
 
   const cancelReservation = useCallback(async (id: string) => {
-    const { error } = await supabase.from('quest_reservations').delete().eq('id', id)
-    if (error) setError(error.message)
-    else setReservations((prev) => prev.filter((r) => r.id !== id))
+    try {
+      await backend.cancelReservation(id)
+      setReservations((prev) => prev.filter((r) => r.id !== id))
+    } catch (e) {
+      setError(message(e))
+    }
   }, [])
 
   const togglePin = useCallback(async (quest: Quest) => {
-    const { error } = await supabase
-      .from('quests')
-      .update({ is_pinned: !quest.is_pinned })
-      .eq('id', quest.id)
-    if (error) setError(error.message)
-    else
-      setQuests((prev) =>
-        prev.map((q) => (q.id === quest.id ? { ...q, is_pinned: !q.is_pinned } : q)),
-      )
+    try {
+      await backend.setPinned(quest.id, !quest.is_pinned)
+      setQuests((prev) => prev.map((q) => (q.id === quest.id ? { ...q, is_pinned: !q.is_pinned } : q)))
+    } catch (e) {
+      setError(message(e))
+    }
   }, [])
 
   // ---- 画面で使いやすい形に振り分ける ----

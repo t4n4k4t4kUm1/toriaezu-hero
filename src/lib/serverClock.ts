@@ -4,7 +4,7 @@
 // 一方、画面のタイマーは端末の時計で計算するので、端末の時計がずれていると
 // 「画面では1分5秒なのに、記録では56秒」のような食い違いが起きる。
 // そこで、起動時にサーバーへ時刻を聞いて、ずれ（offset）を覚えておく。
-import { supabase } from './supabase'
+import { backend } from '../backend'
 
 /** サーバーの時計 − 端末の時計（ミリ秒）。プラスなら端末が遅れている */
 let offsetMs = 0
@@ -17,9 +17,9 @@ export function serverNow(): number {
 /** サーバーに時刻を聞いて、ずれを測り直す */
 export async function syncServerClock(): Promise<void> {
   const sentAt = Date.now()
-  const { data, error } = await supabase.rpc('server_now')
+  const data = await backend.fetchServerTime()
   const receivedAt = Date.now()
-  if (error || typeof data !== 'string') return // 失敗したら、前のずれのまま使う
+  if (!data) return // 失敗したら、前のずれのまま使う
 
   // 行きと帰りの通信時間は同じくらいと考えて、往復時間の半分を足す
   const serverAtReceive = Date.parse(data) + (receivedAt - sentAt) / 2

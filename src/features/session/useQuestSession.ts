@@ -1,30 +1,13 @@
 // クエスト挑戦中（タイマー）と、帰還後の報酬受け取りを管理する「フック」
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { backend } from '../../backend'
 import { MAX_SESSION_SEC } from '../../config/quest'
 import { todayLocal } from '../../lib/date'
 import { syncServerClock } from '../../lib/serverClock'
-import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/time'
-import type { ClaimResult, QuestSession, SessionWithTitle } from '../../types/quest'
+import type { ClaimResult, SessionWithTitle } from '../../types/quest'
 
-type Row = QuestSession & { quests: { title: string } | null }
-
-const toSession = ({ quests, ...session }: Row): SessionWithTitle => ({
-  ...session,
-  title: quests?.title ?? '',
-})
-
-/** 帰還したのに報酬をまだ受け取っていない挑戦を、古い順に1つ探す */
-async function fetchUnclaimed() {
-  return supabase
-    .from('quest_sessions')
-    .select('*, quests(title)')
-    .not('ended_at', 'is', null)
-    .is('claimed_at', null)
-    .order('ended_at')
-    .limit(1)
-    .maybeSingle<Row>()
-}
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /** onChange：挑戦・帰還・受け取りでデータが変わったときに呼ばれる（一覧の読み直し用）。useCallback で作った関数を渡すこと */
 export function useQuestSession(onChange?: () => void) {
@@ -39,16 +22,19 @@ export function useQuestSession(onChange?: () => void) {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      const [, act, unc] = await Promise.all([
-        syncServerClock(), // 時計のずれも同時に測る
-        supabase.from('quest_sessions').select('*, quests(title)').is('ended_at', null).maybeSingle<Row>(),
-        fetchUnclaimed(),
-      ])
-      if (cancelled) return
-      if (act.error || unc.error) setError((act.error ?? unc.error)!.message)
-      if (act.data) setActive(toSession(act.data))
-      if (unc.data) setUnclaimed(toSession(unc.data))
-      setLoading(false)
+      try {
+        const [, act, unc] = await Promise.all([
+          syncServerClock(), // 時計のずれも同時に測る
+          backend.getActiveSession(),
+          backend.getUnclaimedSession(),
+        ])
+        if (cancelled) return
+        setActive(act)
+        setUnclaimed(unc)
+      } catch (e) {
+        if (!cancelled) setError(message(e))
+      }
+      if (!cancelled) setLoading(false)
     })()
     return () => {
       cancelled = true
@@ -63,16 +49,14 @@ export function useQuestSession(onChange?: () => void) {
   const start = useCallback(
     async (title: string) => {
       setError(null)
-      // 挑戦の開始と同時に、時計のずれも測り直す（スマホのスリープ明けなどに備えて）
-      const [, { data, error }] = await Promise.all([
-        syncServerClock(),
-        supabase.rpc('start_quest', { p_title: title, p_today: todayLocal() }),
-      ])
-      if (error) {
-        setError(error.message)
+      try {
+        // 挑戦の開始と同時に、時計のずれも測り直す（スマホのスリープ明けなどに備えて）
+        const [, s] = await Promise.all([syncServerClock(), backend.startQuest(title, todayLocal())])
+        setActive({ ...s, title: title.trim() })
+      } catch (e) {
+        setError(message(e))
         return false
       }
-      setActive({ ...(data as QuestSession), title: title.trim() })
       onChange?.()
       return true
     },
@@ -83,19 +67,18 @@ export function useQuestSession(onChange?: () => void) {
   const end = useCallback(async () => {
     if (!active || endingRef.current) return
     endingRef.current = true
-    const { data, error } = await supabase.rpc('end_quest', { p_session_id: active.id })
-    endingRef.current = false
-    if (error) {
-      setError(error.message)
-      return
+    try {
+      const s = await backend.endQuest(active.id)
+      setUnclaimed({ ...s, title: active.title })
+      setActive(null)
+      onChange?.()
+    } catch (e) {
+      setError(message(e))
     }
-    setUnclaimed({ ...(data as QuestSession), title: active.title })
-    setActive(null)
-    onChange?.()
+    endingRef.current = false
   }, [active, onChange])
 
   // 2時間に達したら自動で帰還する
-  // （end はサーバーの返事を待ってから状態を変えるので、警告は当てはまらない）
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     if (active && elapsedSec >= MAX_SESSION_SEC) void end()
@@ -105,17 +88,14 @@ export function useQuestSession(onChange?: () => void) {
   const claim = useCallback(
     async (memo: string | null, declaredSec: number | null): Promise<ClaimResult | null> => {
       if (!unclaimed) return null
-      const { data, error } = await supabase.rpc('claim_reward', {
-        p_session_id: unclaimed.id,
-        p_memo: memo,
-        p_declared_sec: declaredSec,
-      })
-      if (error) {
-        setError(error.message)
+      try {
+        const r = await backend.claimReward(unclaimed.id, memo, declaredSec)
+        onChange?.()
+        return r
+      } catch (e) {
+        setError(message(e))
         return null
       }
-      onChange?.()
-      return data as ClaimResult
     },
     [unclaimed, onChange],
   )
@@ -123,9 +103,20 @@ export function useQuestSession(onChange?: () => void) {
   // 結果画面を閉じたら、ほかに受け取り待ちがないか確認する
   const closeReward = useCallback(async () => {
     setUnclaimed(null)
-    const { data } = await fetchUnclaimed()
-    if (data) setUnclaimed(toSession(data))
+    try {
+      setUnclaimed(await backend.getUnclaimedSession())
+    } catch (e) {
+      setError(message(e))
+    }
   }, [])
 
-  return { active, elapsedSec, unclaimed, loading, error, start, end, claim, closeReward }
+  // デモ用：時間を早送りする
+  const advance = backend.debugAdvance
+    ? async (sec: number) => {
+        backend.debugAdvance!(sec)
+        await syncServerClock()
+      }
+    : null
+
+  return { active, elapsedSec, unclaimed, loading, error, start, end, claim, closeReward, advance }
 }

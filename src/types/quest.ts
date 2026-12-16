@@ -1,3 +1,5 @@
+import type { DroppedItem } from './collection'
+
 // クエストまわりのデータの形
 
 /** クエストの種類（クエスト一覧に出るもの） */
@@ -34,6 +36,7 @@ export type QuestSession = {
   user_id: string
   quest_id: string
   reservation_id: string | null
+  monster_no: number | null // 出てきたモンスターの番号（1〜）
   started_at: string
   ended_at: string | null
   recorded_duration_sec: number | null
@@ -64,4 +67,10 @@ export type ClaimResult = {
   declared_sec: number
   /** 受け取ったあとの XP の合計 */
   xp: number
+  /** 宝箱から出たアイテム（1分未満なら空） */
+  items: DroppedItem[]
+  /** 予約を達成した挑戦だったか（おまけの宝が1個つく） */
+  reservation_bonus: boolean
+  /** 受け取ったあとのホームの飾り（空いていた場所には自動で飾られる） */
+  decor: Record<string, string>
 }
