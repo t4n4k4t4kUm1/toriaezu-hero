@@ -8,6 +8,7 @@ export type Quest = {
   user_id: string
   title: string
   is_pinned: boolean
+  is_archived: boolean // 一覧から「しまった」か（記録は残る）
   total_duration_sec: number
   attempt_count: number
   last_attempted_at: string | null
@@ -71,6 +72,8 @@ export type ClaimResult = {
   items: DroppedItem[]
   /** 予約を達成した挑戦だったか（おまけの宝が1個つく） */
   reservation_bonus: boolean
+  /** 1行日誌を書いたときのおまけ XP（書かなければ 0） */
+  memo_bonus_xp: number
   /** 受け取ったあとのホームの飾り（空いていた場所には自動で飾られる） */
   decor: Record<string, string>
 }

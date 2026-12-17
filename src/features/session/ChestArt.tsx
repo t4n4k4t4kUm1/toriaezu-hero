@@ -1,5 +1,6 @@
 // 宝箱の絵（SVG）：木・銀・金。open で ふたが開いて光が出る
 import type { ChestRank } from '../../config/rewards'
+import './chest-art.css'
 
 const INK = '#1b1b1b'
 const line = { stroke: INK, strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const

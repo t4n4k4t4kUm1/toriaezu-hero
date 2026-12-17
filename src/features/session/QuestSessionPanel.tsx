@@ -8,29 +8,23 @@
 //    10分ごとに、モンスターの足元に戦利品（宝石）が1つずつ増える
 //  ・30分・60分：宝箱の表示がフェードで静かに変わるだけ
 //  ・帰還ボタン＝とどめ。モンスターが降参してから、報酬の画面へ
-//  ・動きはその場でゆっくり揺れるだけ。「静止モード」で止められる
+//  ・動きはその場でゆっくり揺れるだけ。「静止モード」で止められる（設定の「動きを少なくする」と同じ）
+//  ・経過時間は、この画面の中だけで毎秒計算する（ほかの画面を毎秒描き直さないように）
 import { useEffect, useRef, useState } from 'react'
 import { AVATAR_IMG, MONSTER_NAMES, monsterForSession, monsterImg, type MonsterState } from '../../config/assets'
-import { FIRST_STRIKE_SEC } from '../../config/quest'
+import { FIRST_STRIKE_SEC, MAX_SESSION_SEC } from '../../config/quest'
 import { CHEST_LABEL, chestRankFromSec } from '../../config/rewards'
-import { formatDuration } from '../../lib/time'
+import { useReducedMotion } from '../../lib/motion'
+import { formatDuration, useNow } from '../../lib/time'
 import type { SessionWithTitle } from '../../types/quest'
 import { ChestArt } from './ChestArt'
+import './battle.css'
 
-const STILL_KEY = 'toriaezu-hero:still-mode'
 /** とどめの演出を見せる時間（ミリ秒） */
 const FINISH_MS = 1400
 /** 戦利品が1つ増える間隔（秒）と、足元に並べる上限 */
 const LOOT_EVERY_SEC = 10 * 60
 const LOOT_MAX = 12
-
-function loadStill(): boolean {
-  try {
-    return localStorage.getItem(STILL_KEY) === '1'
-  } catch {
-    return false
-  }
-}
 
 /** 与えたダメージの合計（1分の先制攻撃で 100、そのあと1秒ごとに少しずつ増える） */
 function totalDamage(elapsedSec: number): number {
@@ -42,14 +36,15 @@ const GEM_COLORS = ['#8fc6ff', '#a8e6a1', '#ffb3c7', '#f2c94c']
 
 type Props = {
   session: SessionWithTitle
-  elapsedSec: number
   onReturn: () => void
   /** デモモードのときだけ：時間を早送りする */
   onAdvance?: ((sec: number) => void) | null
 }
 
-export function QuestSessionPanel({ session, elapsedSec, onReturn, onAdvance }: Props) {
-  const [still, setStill] = useState(loadStill)
+export function QuestSessionPanel({ session, onReturn, onAdvance }: Props) {
+  const [still, setStill] = useReducedMotion()
+  const now = useNow()
+  const elapsedSec = Math.min(MAX_SESSION_SEC, Math.max(0, Math.floor((now - Date.parse(session.started_at)) / 1000)))
   const [finishing, setFinishing] = useState(false)
   const [hit, setHit] = useState(false)
 
@@ -72,15 +67,7 @@ export function QuestSessionPanel({ session, elapsedSec, onReturn, onAdvance }: 
     wasStruck.current = struck
   }, [struck])
 
-  function toggleStill() {
-    const next = !still
-    setStill(next)
-    try {
-      localStorage.setItem(STILL_KEY, next ? '1' : '0')
-    } catch {
-      // 保存できなくても、今だけ切り替われば十分
-    }
-  }
+  const toggleStill = () => setStill(!still)
 
   function handleReturn() {
     if (finishing) return

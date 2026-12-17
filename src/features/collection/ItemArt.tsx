@@ -2,6 +2,7 @@
 // 自分で描いた絵に差し替えるときは、public/assets/items/<アイテムID>.webp を置いて
 // ITEM_IMAGE_OVERRIDES に ID を足せば、SVG の代わりにその画像が使われる。
 import type { ReactNode } from 'react'
+import './item-art.css'
 
 /** 自作の画像に差し替えたアイテムの ID */
 const ITEM_IMAGE_OVERRIDES = new Set<string>([])

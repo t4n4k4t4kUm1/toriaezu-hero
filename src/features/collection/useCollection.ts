@@ -2,14 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { backend } from '../../backend'
 import { ITEMS } from '../../config/items'
+import { startOfLocalDay } from '../../lib/date'
 import type { BestiaryEntry, TodayStats, UserItem } from '../../types/collection'
-
-/** 端末の時刻で「今日の0時」 */
-function todayStartIso(): string {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d.toISOString()
-}
 
 export function useCollection() {
   const [items, setItems] = useState<Map<string, UserItem>>(new Map())
@@ -21,7 +15,7 @@ export function useCollection() {
       const [list, b, t] = await Promise.all([
         backend.listMyItems(),
         backend.bestiary(),
-        backend.todayStats(todayStartIso()),
+        backend.todayStats(startOfLocalDay().toISOString()),
       ])
       setItems(new Map(list.map((i) => [i.item_id, i])))
       setBestiary(b)

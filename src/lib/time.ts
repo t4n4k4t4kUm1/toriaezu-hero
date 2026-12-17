@@ -13,6 +13,16 @@ export function formatDuration(totalSec: number): string {
   return `${m}:${ss}`
 }
 
+/** 秒数を「1時間5分」「25分」「40秒」の形にする（合計時間など、読む数字用） */
+export function formatDurationJa(totalSec: number): string {
+  const sec = Math.max(0, Math.floor(totalSec))
+  if (sec < 60) return `${sec}秒`
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  if (h === 0) return `${m}分`
+  return m === 0 ? `${h}時間` : `${h}時間${m}分`
+}
+
 /**
  * 今の時刻（サーバーの時計に合わせたもの）を返し、一定間隔で更新するフック。
  * タイマーは「数える」のではなく、この時刻と開始時刻の差で経過時間を出す。

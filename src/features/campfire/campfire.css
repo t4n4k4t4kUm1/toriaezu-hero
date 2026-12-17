@@ -1,0 +1,180 @@
+/* 焚き火シーン：席と飾りを％で配置する（縦長） */
+.camp-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+}
+/* 地面：ゆるい丘 */
+.ground {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: 14%;
+  bottom: -12px;
+  background: radial-gradient(ellipse at 50% 44%, #5a5134 0%, #46503a 28%, #3a4532 60%);
+  border-radius: 50% 50% 0 0 / 7% 7% 0 0;
+  border-top: 3px solid #1b1b1b55;
+}
+.fire {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 28%;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+/* 席（5人） */
+.seat {
+  position: absolute;
+  width: 34%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.seat.back {
+  z-index: 1;
+}
+.seat.front {
+  z-index: 4;
+}
+.avatar {
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.avatar.flip {
+  transform: scaleX(-1);
+}
+.seat.questing .avatar {
+  filter: brightness(0.55); /* 挑戦中＝クエストに出かけていて、ここにはいない */
+}
+.nameplate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-bottom: -4%;
+  position: relative;
+  z-index: 5; /* 名前は、ほかの人の絵より手前に */
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  max-width: 100%;
+}
+.nameplate .name {
+  font-size: 0.85rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.seat.me .nameplate .name {
+  color: #ffe9b0;
+}
+.nameplate .lv {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.7rem;
+  text-shadow: none;
+}
+.xpbar {
+  display: block;
+  width: 80px;
+  height: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.xpbar > span {
+  display: block;
+  height: 100%;
+  background: #5aaaff;
+}
+.nameplate .status {
+  font-size: 0.68rem;
+  opacity: 0.9;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 長いクエスト名は「…」で切る */
+  max-width: 100%;
+}
+.nameplate .status.time {
+  font-variant-numeric: tabular-nums;
+}
+.seat.questing .status {
+  color: var(--accent);
+}
+.scene-note {
+  position: absolute;
+  bottom: 4px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* 飾り */
+.decor {
+  position: absolute;
+  transform: translateX(-50%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+}
+.decor .item-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 0 #0005);
+}
+.decor.empty {
+  opacity: 0.32;
+  width: 11% !important;
+}
+.decor.empty:hover {
+  opacity: 0.6;
+}
+.decor.lamp:not(.empty) .item-art {
+  filter: drop-shadow(0 0 10px #ffd36baa) drop-shadow(0 3px 0 #0005);
+}
+/* 夜空の飾り（空の段に置く） */
+.decor.sky-decor {
+  position: relative;
+  transform: none;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-left: 8px;
+}
+.decor.sky-decor:not(.empty) {
+  animation: drift 7s ease-in-out infinite;
+}
+.decor.sky-decor.empty {
+  width: 40px !important;
+  height: 40px;
+  margin-top: 10px;
+}
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* みんなの様子（一覧） */
+.camper-row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.camper-row.questing .camper-status {
+  color: #b5651d;
+}

@@ -28,6 +28,16 @@ export function chestRankFromSec(sec: number): ChestRank {
 /** 宝箱ごとの XP */
 export const CHEST_XP: Record<ChestRank, number> = { none: 0, wood: 20, silver: 25, gold: 30 }
 
+/**
+ * 1行日誌を書いたときのおまけ XP。
+ * 日誌は「必ず書く」から「書くと少し得をする」に変えた（v0.4）。
+ * 報酬の直前に必須の入力があると、そこで離脱しやすいため。
+ */
+export const MEMO_BONUS_XP = 5
+
+/** 1行日誌の最大文字数 */
+export const MEMO_MAX = 50
+
 /** レア度の出やすさ（★1, ★2, ★3 の重み） */
 type Weights = [number, number, number]
 

@@ -2,6 +2,7 @@
 //
 // ・Supabase の設定がないとき、または URL に ?demo=1 を付けたときに使う
 // ・DB の関数（start_quest / end_quest / claim_reward など）と同じルールを、ここで TypeScript で再現している
+//   → ルールを変えるときは supabase/migrations の SQL と、ここの両方をそろえる
 // ・焚き火の仲間は NPC（コンピューターが動かす仲間）。時刻に合わせて挑戦したり休んだりする
 import { MONSTER_COUNT } from '../config/assets'
 import { ITEM_BY_ID, itemLevel } from '../config/items'
@@ -9,6 +10,8 @@ import { MAX_SESSION_SEC } from '../config/quest'
 import {
   CHEST_ROLLS,
   CHEST_XP,
+  MEMO_BONUS_XP,
+  MEMO_MAX,
   RESERVATION_BONUS_ROLL,
   chestRankFromSec,
   pickItem,
@@ -16,7 +19,7 @@ import {
 } from '../config/rewards'
 import type { DroppedItem, UserItem } from '../types/collection'
 import type { Profile } from '../types/profile'
-import type { ClaimResult, Quest, QuestReservation, QuestSession } from '../types/quest'
+import type { ClaimResult, Quest, QuestReservation, QuestSession, SessionWithTitle } from '../types/quest'
 import type { Backend, PresencePayload, RecentCamper } from './types'
 
 const KEY = 'toriaezu-hero:demo-data'
@@ -27,16 +30,19 @@ type Data = {
   reservations: QuestReservation[]
   sessions: QuestSession[]
   items: Record<string, UserItem>
-  /** 早送りした秒数（デモ用）。「今」をこれだけ未来として扱う */
-  skewSec: number
 }
 
-const empty = (): Data => ({ profile: null, quests: [], reservations: [], sessions: [], items: {}, skewSec: 0 })
+const empty = (): Data => ({ profile: null, quests: [], reservations: [], sessions: [], items: {} })
 
 function load(): Data {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? { ...empty(), ...(JSON.parse(raw) as Data) } : empty()
+    if (!raw) return empty()
+    const d = { ...empty(), ...(JSON.parse(raw) as Partial<Data>) }
+    // 古いデモデータ（v0.3）には is_archived がないので、補う
+    d.quests = d.quests.map((q) => ({ ...q, is_archived: q.is_archived ?? false }))
+    if (d.profile) d.profile = { ...d.profile, decor: d.profile.decor ?? {} }
+    return d
   } catch {
     return empty()
   }
@@ -52,17 +58,16 @@ function save() {
   }
 }
 
-/** 早送りを反映した「今」 */
-const nowMs = () => Date.now() + data.skewSec * 1000
-const nowIso = () => new Date(nowMs()).toISOString()
+const nowIso = () => new Date().toISOString()
 const uid = () => crypto.randomUUID()
 /** 通信しているように、少しだけ待つ（画面の「読み込み中」の確認にもなる） */
 const tick = () => new Promise((r) => setTimeout(r, 60))
 
-function withTitle(s: QuestSession) {
+function withTitle(s: QuestSession): SessionWithTitle {
   return { ...s, title: data.quests.find((q) => q.id === s.quest_id)?.title ?? '' }
 }
 
+/** 名前からクエストを探し、なければ作る。しまってあったクエストは、使ったら一覧に戻す */
 function ensureQuest(title: string): Quest {
   let q = data.quests.find((x) => x.title === title)
   if (!q) {
@@ -71,6 +76,7 @@ function ensureQuest(title: string): Quest {
       user_id: data.profile!.id,
       title,
       is_pinned: false,
+      is_archived: false,
       total_duration_sec: 0,
       attempt_count: 0,
       last_attempted_at: null,
@@ -78,6 +84,7 @@ function ensureQuest(title: string): Quest {
     }
     data.quests.push(q)
   }
+  q.is_archived = false
   return q
 }
 
@@ -85,6 +92,12 @@ function validTitle(t: string): string {
   const title = t.trim()
   if (!title || title.length > 50) throw new Error('クエスト名は1〜50文字で入力してください')
   return title
+}
+
+function validName(n: string): string {
+  const name = n.trim()
+  if (!name || name.length > 20) throw new Error('名前は1〜20文字で入力してください')
+  return name
 }
 
 /** アイテムを1個もらう */
@@ -106,7 +119,7 @@ const NPCS: Npc[] = [
 
 function npcPresence(): Map<string, PresencePayload> {
   const map = new Map<string, PresencePayload>()
-  const nowMin = nowMs() / 60000
+  const nowMin = Date.now() / 60000
   for (const n of NPCS) {
     const inCycle = (nowMin + n.offset) % n.cycleMin
     const questing = inCycle < n.questMin
@@ -114,7 +127,7 @@ function npcPresence(): Map<string, PresencePayload> {
       user_id: n.id,
       name: n.name,
       quest_title: questing ? n.quest : null,
-      quest_started_at: questing ? new Date(nowMs() - inCycle * 60000).toISOString() : null,
+      quest_started_at: questing ? new Date(Date.now() - inCycle * 60000).toISOString() : null,
     })
   }
   return map
@@ -134,12 +147,11 @@ export const localBackend: Backend = {
 
   async register(name) {
     await tick()
-    const t = name.trim()
-    if (!t || t.length > 20) throw new Error('名前は1〜20文字で入力してください')
+    const valid = validName(name) // 先に確かめる（だめな名前で、今のデータを消さないように）
     data = empty()
     data.profile = {
       id: uid(),
-      name: t,
+      name: valid,
       avatar_type: 'hero',
       xp: 0,
       hide_quest_title: false,
@@ -160,6 +172,12 @@ export const localBackend: Backend = {
 
   async setHideQuestTitle(hide) {
     if (data.profile) data.profile.hide_quest_title = hide
+    save()
+  },
+
+  async rename(name) {
+    await tick()
+    if (data.profile) data.profile.name = validName(name)
     save()
   },
 
@@ -196,14 +214,17 @@ export const localBackend: Backend = {
   },
 
   async reserve(input) {
+    await tick()
     const q = ensureQuest(validTitle(input.title))
+    const trigger = input.trigger?.trim() || null
+    if (trigger && trigger.length > 30) throw new Error('合図は30文字までです')
     data.reservations.push({
       id: uid(),
       user_id: data.profile!.id,
       quest_id: q.id,
       scheduled_date: input.date,
       scheduled_time: input.time ? `${input.time}:00` : null,
-      trigger_text: input.trigger?.trim() || null,
+      trigger_text: trigger,
       fulfilled_at: null,
       fulfilled_session_id: null,
       created_at: nowIso(),
@@ -219,6 +240,15 @@ export const localBackend: Backend = {
   async setPinned(questId, pinned) {
     const q = data.quests.find((x) => x.id === questId)
     if (q) q.is_pinned = pinned
+    save()
+  },
+
+  async setArchived(questId, archived) {
+    const q = data.quests.find((x) => x.id === questId)
+    if (q) {
+      q.is_archived = archived
+      if (archived) q.is_pinned = false // しまったクエストはピン留めも外す
+    }
     save()
   },
 
@@ -269,10 +299,11 @@ export const localBackend: Backend = {
     await tick()
     const s = data.sessions.find((x) => x.id === sessionId && !x.ended_at)
     if (!s) throw new Error('挑戦中のクエストが見つかりません')
+    const now = Date.now()
     const limit = Date.parse(s.started_at) + MAX_SESSION_SEC * 1000
-    const end = Math.min(nowMs(), limit)
+    const end = Math.min(now, limit)
     s.ended_at = new Date(end).toISOString()
-    s.is_auto_returned = nowMs() >= limit
+    s.is_auto_returned = now >= limit
     s.recorded_duration_sec = Math.floor((end - Date.parse(s.started_at)) / 1000)
     if (s.reservation_id && s.recorded_duration_sec >= 60) {
       const r = data.reservations.find((x) => x.id === s.reservation_id && !x.fulfilled_at)
@@ -292,21 +323,27 @@ export const localBackend: Backend = {
     const p = data.profile!
     let sec = s.recorded_duration_sec ?? 0
     const m = memo?.trim() || null
+    if (m && m.length > MEMO_MAX) throw new Error(`1行日誌は${MEMO_MAX}文字までです`)
 
+    // 1分未満：報酬なしで閉じる
     if (sec < 60) {
       Object.assign(s, { declared_duration_sec: sec, memo_log: m, reward_rarity: 'none', earned_xp: 0, claimed_at: nowIso() })
       save()
-      return { earned_xp: 0, chest: 'none', honest: false, declared_sec: sec, xp: p.xp, items: [], reservation_bonus: false, decor: p.decor }
+      return {
+        earned_xp: 0, chest: 'none', honest: false, declared_sec: sec, xp: p.xp, items: [],
+        reservation_bonus: false, memo_bonus_xp: 0, decor: p.decor,
+      }
     }
-    if (!m || m.length > 50) throw new Error('1行冒険日誌を1〜50文字で書いてください')
 
+    // 自動帰還のときだけ、自己申告で作業時間を短くできる（1分〜記録時間の範囲）
     let honest = false
     if (s.is_auto_returned && declaredSec !== null) {
       sec = Math.max(60, Math.min(declaredSec, sec))
       honest = sec < (s.recorded_duration_sec ?? 0)
     }
     const chest = chestRankFromSec(sec)
-    const xp = CHEST_XP[chest]
+    const memoBonus = m ? MEMO_BONUS_XP : 0
+    const xp = CHEST_XP[chest] + memoBonus
     const reservationBonus = s.reservation_id !== null
 
     const rolls = [...CHEST_ROLLS[chest], ...(reservationBonus ? [RESERVATION_BONUS_ROLL] : [])]
@@ -325,7 +362,17 @@ export const localBackend: Backend = {
     p.xp += xp
     p.last_active_at = nowIso()
     save()
-    return { earned_xp: xp, chest, honest, declared_sec: sec, xp: p.xp, items, reservation_bonus: reservationBonus, decor }
+    return {
+      earned_xp: xp, chest, honest, declared_sec: sec, xp: p.xp, items,
+      reservation_bonus: reservationBonus, memo_bonus_xp: memoBonus, decor,
+    }
+  },
+
+  async listJournal(sinceIso) {
+    return data.sessions
+      .filter((s) => s.claimed_at && s.started_at >= sinceIso)
+      .sort((a, b) => b.started_at.localeCompare(a.started_at))
+      .map(withTitle)
   },
 
   async listMyItems() {
@@ -348,7 +395,7 @@ export const localBackend: Backend = {
   },
 
   async recentCampers(): Promise<RecentCamper[]> {
-    return [{ id: 'npc-traveler', name: 'たび人', last_active_at: new Date(nowMs() - 3 * 3600_000).toISOString() }]
+    return [{ id: 'npc-traveler', name: 'たび人', last_active_at: new Date(Date.now() - 3 * 3600_000).toISOString() }]
   },
 
   connectCampfire(_myId, handlers) {
@@ -360,7 +407,13 @@ export const localBackend: Backend = {
   },
 
   debugAdvance(sec) {
-    data.skewSec += sec
+    // 早送り＝挑戦中のクエストの開始時刻を前にずらす（2時間を超えない範囲で）。
+    // v0.3 では「デモ全体の時計」を進めていたため、早送りのずれがほかの記録にまで残っていた。
+    const s = data.sessions.find((x) => !x.ended_at)
+    if (!s) return
+    const started = Date.parse(s.started_at)
+    const earliest = Date.now() - MAX_SESSION_SEC * 1000
+    s.started_at = new Date(Math.max(earliest, started - sec * 1000)).toISOString()
     save()
   },
 }
@@ -369,4 +422,9 @@ export const localBackend: Backend = {
 export function resetDemoData() {
   data = empty()
   save()
+}
+
+/** テスト用：保存されているデータを読み直す */
+export function reloadDemoData() {
+  data = load()
 }

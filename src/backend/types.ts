@@ -57,6 +57,8 @@ export interface Backend {
   /** 最終オンライン時刻を更新する */
   touch(): Promise<void>
   setHideQuestTitle(hide: boolean): Promise<void>
+  /** 名前を変える */
+  rename(name: string): Promise<void>
   /** ホームの飾り場所にアイテムを置く（null で外す） */
   setDecor(slot: string, itemId: string | null): Promise<Record<string, string>>
 
@@ -67,6 +69,8 @@ export interface Backend {
   reserve(input: ReserveInput): Promise<void>
   cancelReservation(id: string): Promise<void>
   setPinned(questId: string, pinned: boolean): Promise<void>
+  /** クエストを一覧から「しまう」（false で戻す）。挑戦の記録は消えない */
+  setArchived(questId: string, archived: boolean): Promise<void>
 
   // ---- 挑戦 ----
   getActiveSession(): Promise<SessionWithTitle | null>
@@ -75,6 +79,10 @@ export interface Backend {
   startQuest(title: string, today: string): Promise<QuestSession>
   endQuest(sessionId: string): Promise<QuestSession>
   claimReward(sessionId: string, memo: string | null, declaredSec: number | null): Promise<ClaimResult>
+
+  // ---- 冒険日誌 ----
+  /** その時刻以降に始めて、報酬を受け取った挑戦（新しい順） */
+  listJournal(sinceIso: string): Promise<SessionWithTitle[]>
 
   // ---- 集めたもの ----
   listMyItems(): Promise<UserItem[]>
@@ -87,6 +95,6 @@ export interface Backend {
   connectCampfire(myId: string, handlers: CampfireHandlers): CampfireConnection
 
   // ---- デモモードだけ ----
-  /** 挑戦中の時間を早送りする（発表のデモ用） */
+  /** 挑戦中のクエストの開始時刻を、その秒数だけ前にずらす（＝早送り。発表のデモ用） */
   debugAdvance?(sec: number): void
 }

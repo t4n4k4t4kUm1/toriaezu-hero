@@ -1,0 +1,37 @@
+/* ホーム以外のページの共通のわく */
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 4px 32px;
+}
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  background: linear-gradient(var(--night) 75%, transparent);
+}
+.page-title {
+  font-size: 1.35rem;
+  margin: 0;
+}
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px 6px 6px;
+}
+.back-button .icon {
+  stroke: currentColor;
+}
+.page h2 {
+  font-size: 1rem;
+  margin: 22px 0 8px;
+  opacity: 0.9;
+}
+.section-note {
+  margin: -4px 0 10px;
+}

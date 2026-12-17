@@ -2,6 +2,7 @@
 // 画面側はこれを呼ぶだけで「今ログインしているか」「名前は何か」がわかる。
 import { useCallback, useEffect, useState } from 'react'
 import { backend } from '../../backend'
+import { friendlyError } from '../../lib/errors'
 import type { Profile } from '../../types/profile'
 
 type AuthState =
@@ -28,7 +29,7 @@ export function useAuth() {
           setState({ status: 'needsName' })
         }
       } catch (e) {
-        if (!cancelled) setState({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+        if (!cancelled) setState({ status: 'error', message: friendlyError(e) })
       }
     })()
     return () => {

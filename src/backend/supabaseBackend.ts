@@ -74,6 +74,11 @@ export const supabaseBackend: Backend = {
     check(await supabase.from('profiles').update({ hide_quest_title: hide }).eq('id', id ?? ''))
   },
 
+  async rename(name) {
+    const id = await myId()
+    check(await supabase.from('profiles').update({ name: name.trim() }).eq('id', id ?? ''))
+  },
+
   async setDecor(slot, itemId) {
     const data = check(await supabase.rpc('set_decor', { p_slot: slot, p_item_id: itemId }))
     return (data ?? {}) as Record<string, string>
@@ -123,6 +128,11 @@ export const supabaseBackend: Backend = {
     check(await supabase.from('quests').update({ is_pinned: pinned }).eq('id', questId))
   },
 
+  async setArchived(questId, archived) {
+    const changes = archived ? { is_archived: true, is_pinned: false } : { is_archived: false }
+    check(await supabase.from('quests').update(changes).eq('id', questId))
+  },
+
   async getActiveSession() {
     const row = check(
       await supabase.from('quest_sessions').select('*, quests(title)').is('ended_at', null).maybeSingle<Row>(),
@@ -160,7 +170,26 @@ export const supabaseBackend: Backend = {
         p_declared_sec: declaredSec,
       }),
     ) as ClaimResult
-    return { ...r, items: r.items ?? [], reservation_bonus: r.reservation_bonus ?? false, decor: r.decor ?? {} }
+    return {
+      ...r,
+      items: r.items ?? [],
+      reservation_bonus: r.reservation_bonus ?? false,
+      memo_bonus_xp: r.memo_bonus_xp ?? 0,
+      decor: r.decor ?? {},
+    }
+  },
+
+  async listJournal(sinceIso) {
+    const rows = (check(
+      await supabase
+        .from('quest_sessions')
+        .select('*, quests(title)')
+        .not('claimed_at', 'is', null)
+        .gte('started_at', sinceIso)
+        .order('started_at', { ascending: false })
+        .limit(300),
+    ) ?? []) as Row[]
+    return rows.map(toSession)
   },
 
   async listMyItems() {

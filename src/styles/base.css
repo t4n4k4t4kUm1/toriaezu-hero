@@ -1,0 +1,297 @@
+/* =========================================================
+   土台：色・文字・ボタン・入力欄と、どの画面でも使う小さな部品
+   画面ごとの見た目は、それぞれの機能のフォルダの .css にある
+   ========================================================= */
+:root {
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', system-ui, sans-serif;
+  color-scheme: dark;
+  /* 色 */
+  --ink: #1b1b1b; /* 線・文字（紙の上） */
+  --paper: #fffaf0; /* 紙 */
+  --cream: #fff0c8;
+  --green: #b2f2bb; /* いちばん押してほしいボタン */
+  --gold: #ffd27a;
+  --accent: #e8a33d;
+  --night: #10142a; /* 夜空（背景） */
+  --text: #f4f1e8; /* 文字（夜の上） */
+  --line: #1b1b1b22;
+  /* レア度 */
+  --r1: #c9c4b6;
+  --r2: #8fc6ff;
+  --r3: #f2c94c;
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 日本語の改行：文節の途中で切らない（「冒険」だけが次の行に落ちる、などを防ぐ） */
+h1,
+h2,
+p,
+li,
+label,
+.card-title {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+p {
+  text-wrap: pretty;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 20px 0 8px;
+}
+
+/* ---------- ボタン（手描き風：白い紙＋黒い太線） ---------- */
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button.primary {
+  background: var(--green);
+  border-width: 3px;
+  font-weight: bold;
+}
+button.big {
+  padding: 14px 16px;
+}
+button.small {
+  padding: 6px 10px;
+}
+/* 目立たないボタン（夜の上でも紙の上でも使える） */
+button.ghost {
+  background: transparent;
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+button.danger {
+  background: #ffd0c8;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0 4px;
+  color: #2b59c3;
+  text-decoration: underline;
+}
+
+/* ---------- 入力欄 ---------- */
+input:not([type='checkbox']):not([type='radio']),
+select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 0;
+}
+
+/* キーボード操作のときだけ、今どこにいるかを太い枠で見せる */
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.modal :focus-visible,
+.paper-card :focus-visible {
+  outline-color: #2b59c3;
+}
+
+/* ---------- 小さな部品 ---------- */
+.muted {
+  opacity: 0.7;
+}
+.small {
+  font-size: 0.85rem;
+}
+.center {
+  text-align: center;
+}
+.full {
+  width: 100%;
+}
+.error {
+  color: #ff9a8a;
+}
+.modal .error,
+.paper-card .error {
+  color: #c0392b;
+}
+
+/* 紙のカード（夜の画面の上に置く） */
+.paper-card {
+  color-scheme: light; /* チェックボックスなどを明るい見た目にする */
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 0 #0003;
+}
+
+/* 一覧（ダイアログやページの中） */
+.card-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.card > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.card.done {
+  opacity: 0.6;
+}
+.card.soon {
+  border-color: var(--accent);
+  background: #fff3d6;
+}
+.card-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.card-buttons button,
+.card > button,
+.paper-card > button {
+  white-space: nowrap;
+  flex: none;
+}
+.badge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* チップ（タップで選べる丸いボタン） */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.chip {
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.9rem;
+}
+.chip.selected {
+  background: var(--cream);
+  font-weight: bold;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* ---------- アプリ全体のわく ---------- */
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 10px 24px;
+}
+
+/* タイトル画面 */
+.title-screen {
+  margin-top: 24px;
+  text-align: center;
+}
+.title-screen h1 {
+  font-size: 2.2rem;
+  margin: 4px 0;
+  letter-spacing: 0.05em;
+}
+.title-fire {
+  width: 140px;
+  margin: 0 auto;
+}
+.catchphrase {
+  opacity: 0.75;
+  margin: 8px 16px;
+}
+.title-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.version {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+/* 名前の入力 */
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  margin: 24px auto 0;
+}
+.name-form label {
+  font-weight: bold;
+}
+.name-form input:not([type='checkbox']) {
+  padding: 12px;
+  border-width: 3px;
+}
+.name-form button {
+  padding: 12px;
+  border-width: 3px;
+  border-radius: 12px;
+  background: var(--green);
+  font-weight: bold;
+}
+
+/* デモモードのお知らせ */
+.demo-banner {
+  max-width: 560px;
+  margin: 0 auto 8px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.75rem;
+  border: 2px solid var(--ink);
+  box-sizing: border-box;
+}
+
+/* 「動きを少なくする」（設定・静止モード・端末の設定）：動きを全部止める */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

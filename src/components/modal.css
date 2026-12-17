@@ -1,0 +1,80 @@
+/* ダイアログ：スマホでは下から出す（親指が届く）。紙のような見た目 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+  animation: backdrop-in 0.2s ease-out;
+}
+.modal {
+  color-scheme: light; /* 日付・時刻の入力欄のアイコンが、暗い色で見えなくならないように */
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  border: 3px solid var(--ink);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  animation: sheet-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.modal:focus {
+  outline: none;
+}
+@media (min-width: 768px) {
+  .modal-backdrop {
+    align-items: center;
+  }
+  .modal {
+    border-bottom: 3px solid var(--ink);
+    border-radius: 16px;
+  }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+}
+body.modal-open {
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.modal-header h2 {
+  margin: 0;
+}
+.icon-button {
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+/* ダイアログの中のフォーム */
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.dialog-form label {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+.field-note {
+  margin: -6px 0 0;
+}

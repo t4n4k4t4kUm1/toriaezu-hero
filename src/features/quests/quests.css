@@ -1,0 +1,130 @@
+/* クエスト一覧ページ */
+.quest-list-page .card-list {
+  gap: 10px;
+}
+.reservation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.reservation-card.missed {
+  background: #ece6d6;
+}
+.rc-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.quest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.quest-card.pinned {
+  box-shadow: inset 6px 0 0 #e8584f, 0 4px 0 #0003;
+}
+.qc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qc-head .card-title {
+  font-weight: bold;
+  padding-top: 4px;
+}
+.pin-button {
+  flex: none;
+  padding: 4px;
+  border: none;
+  background: none;
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.pin-button.on {
+  opacity: 1;
+  filter: none;
+}
+.qc-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.qc-actions .archive-button {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.archived {
+  margin-top: 22px;
+}
+.archived summary {
+  cursor: pointer;
+  font-weight: bold;
+  opacity: 0.85;
+  padding: 6px 0;
+}
+.archived .card-list {
+  margin-top: 6px;
+}
+
+/* 挑戦ダイアログ：宝箱のはしご（何分で何がもらえるか） */
+.chest-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+.ladder-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 4px;
+  border: 2px dashed #1b1b1b55;
+  border-radius: 10px;
+  line-height: 1.25;
+}
+.ladder-step .chest-art {
+  width: 48px;
+  height: auto;
+}
+.ladder-at {
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+.ladder-name {
+  font-size: 0.72rem;
+}
+.ladder-text {
+  font-size: 0.66rem;
+  opacity: 0.7;
+}
+
+/* 予約ダイアログ */
+.timing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.timing legend {
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.date-field {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.date-field input[type='date'] {
+  flex: 1;
+  min-width: 150px;
+}

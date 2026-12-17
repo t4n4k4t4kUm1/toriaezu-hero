@@ -1,0 +1,23 @@
+/* 宝箱の絵：開くとふたが倒れて、光が回る */
+.chest-art {
+  overflow: visible;
+}
+.chest-art .chest-lid {
+  transform-box: view-box;
+  transform-origin: 60px 52px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.chest-art.open .chest-lid {
+  transform: translateY(-14px) rotate(-18deg);
+}
+.chest-art .chest-rays {
+  transition: opacity 0.4s ease;
+}
+.chest-art.open .chest-rays {
+  animation: rays-spin 6s linear infinite;
+  transform-box: view-box;
+  transform-origin: 60px 52px;
+}
+@keyframes rays-spin {
+  to { transform: rotate(360deg); }
+}

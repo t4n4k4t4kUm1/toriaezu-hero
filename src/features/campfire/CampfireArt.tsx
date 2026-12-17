@@ -5,10 +5,13 @@
 //   ・90分〜 → 特大の火＋火の粉
 // 「今日の自分の積み重ね」が、キャンプの真ん中に見えるようにするための仕掛け。
 
+import type { FireStage } from './fireStage'
+import './campfire-art.css'
+
 const INK = '#1b1b1b'
 const line = { stroke: INK, strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
-export function CampfireArt({ stage }: { stage: 0 | 1 | 2 | 3 }) {
+export function CampfireArt({ stage }: { stage: FireStage }) {
   // 段階ごとの火の大きさ（倍率）
   const scale = [0.45, 0.7, 0.85, 1.0][stage]
   return (

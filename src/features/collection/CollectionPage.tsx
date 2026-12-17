@@ -19,6 +19,7 @@ import {
 } from '../../config/items'
 import type { BestiaryEntry, UserItem } from '../../types/collection'
 import { ItemArt } from './ItemArt'
+import './collection.css'
 
 type Props = {
   items: Map<string, UserItem>
@@ -35,7 +36,6 @@ export function CollectionPage({ items, bestiary, decor, onDecorate }: Props) {
 
   return (
     <div className="collection">
-      <h1 className="page-title">図鑑</h1>
       <div className="collection-progress">
         <div>
           <span className="big-number">{owned}</span>

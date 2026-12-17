@@ -1,0 +1,146 @@
+/* 報酬の受け取り（帰還したあと） */
+.reward {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.reward.dialog-form label,
+.reward input {
+  text-align: left;
+}
+.reward p {
+  margin: 0;
+}
+.chest-name {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.reward-numbers {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.level-up {
+  color: #b5651d;
+  font-weight: bold;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.memo-bonus {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  font-size: 0.75rem;
+}
+.bonus-note {
+  color: #b5651d;
+  font-weight: bold;
+}
+.placed-note {
+  color: #3c7a46;
+  font-weight: bold;
+}
+
+/* 宝箱の演出 */
+.chest-stage {
+  align-items: center;
+  min-height: 260px;
+  justify-content: center;
+}
+.chest-wrap {
+  width: 190px;
+}
+.chest-wrap.shaking {
+  animation: chest-shake 0.36s ease-in-out infinite;
+}
+@keyframes chest-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg) translateY(-2px); }
+  75% { transform: rotate(6deg) translateY(-2px); }
+}
+.chest-wrap.opened {
+  animation: chest-pop 0.5s ease-out;
+}
+@keyframes chest-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.pre-chest,
+.summary-chest {
+  width: 110px;
+  margin: 0 auto;
+}
+
+/* 出てきたアイテムのカード */
+.drop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 8px auto 4px;
+  padding: 18px 16px 14px;
+  width: 220px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, #fff 0%, var(--rc, #eee) 80%);
+  animation: card-in 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.drop-card.r1 {
+  --rc: #e7e2d4;
+}
+.drop-card.r2 {
+  --rc: #cfe6ff;
+}
+.drop-card.r3 {
+  --rc: #ffe9a6;
+  box-shadow: 0 0 24px #ffd84d;
+}
+.drop-card .item-art {
+  width: 130px;
+  height: 130px;
+}
+@keyframes card-in {
+  0% { transform: translateY(30px) scale(0.6) rotate(-6deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.drop-card,
+.reward {
+  word-break: auto-phrase;
+}
+.drop-name {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+.drop-tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-weight: bold;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.drop-tag.new {
+  background: #ff8a8a;
+}
+.drop-tag.up {
+  background: var(--gold);
+}
+.stars {
+  color: #e0a21b;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}

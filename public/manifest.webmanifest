@@ -1,0 +1,17 @@
+{
+  "name": "とりあえず勇者",
+  "short_name": "とりあえず勇者",
+  "description": "『あとでやる』を『とりあえずやる』に変える冒険。1分だけ手をつければ、それだけで勝ち。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10142a",
+  "theme_color": "#10142a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

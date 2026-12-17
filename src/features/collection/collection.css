@@ -1,0 +1,132 @@
+/* 図鑑 */
+.collection-progress {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 4px;
+}
+.big-number {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--gold);
+}
+.slot-row h2 {
+  font-size: 0.95rem;
+  margin: 18px 0 8px;
+  opacity: 0.85;
+}
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: inset 0 -6px 0 var(--rc, var(--r1));
+}
+.item-card.r1 {
+  --rc: var(--r1);
+}
+.item-card.r2 {
+  --rc: var(--r2);
+}
+.item-card.r3 {
+  --rc: var(--r3);
+}
+.item-card .item-art {
+  width: 70%;
+  aspect-ratio: 1;
+}
+.item-card.unknown {
+  background: #2a3157;
+  color: #c9cde8;
+  border-color: #0d1126;
+}
+.item-card.unknown .stars {
+  color: #c9cde8;
+}
+.item-card.placed {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.item-name {
+  font-size: 0.78rem;
+  font-weight: bold;
+  line-height: 1.2;
+  text-align: center;
+}
+.item-lv {
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+.placed-badge {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  font-size: 0.62rem;
+  font-weight: bold;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--gold);
+}
+.monster-card img {
+  width: 80%;
+  height: auto;
+}
+.monster-card.unknown img {
+  filter: brightness(0) invert(0.3);
+}
+
+/* アイテムの詳しい説明 */
+.item-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  margin-top: 8px;
+}
+.item-detail p {
+  margin: 4px 0;
+}
+.item-detail button {
+  margin-top: 8px;
+  width: 100%;
+}
+.item-detail-art {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff0 70%), var(--rc, var(--r1));
+  border: 3px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+.item-detail-art.r1 {
+  --rc: #e7e2d4;
+}
+.item-detail-art.r2 {
+  --rc: #cfe6ff;
+}
+.item-detail-art.r3 {
+  --rc: #ffe9a6;
+}
+.item-detail-art .item-art {
+  width: 75%;
+  height: 75%;
+}
+.big-stars {
+  font-size: 1.2rem;
+}
+.flavor {
+  font-style: italic;
+}

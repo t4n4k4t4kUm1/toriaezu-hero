@@ -5,6 +5,7 @@
 //  ・頭の上に名前と状態。自分にはレベルとXPバーも出す
 //  ・焚き火の大きさ＝今日がんばった時間
 //  ・飾り場所が6つ。まだ何も置いていない場所は「？」で見せて、宝箱を開けたくなるようにする
+import type { CSSProperties } from 'react'
 import { AVATAR_IMG } from '../../config/assets'
 import { ITEM_BY_ID, SLOT_LABEL, itemLevel, type DecorSlot } from '../../config/items'
 import { formatDuration, useNow } from '../../lib/time'
@@ -14,6 +15,7 @@ import { camperStatusText } from './camperStatus'
 import { CampfireArt } from './CampfireArt'
 import { fireStage } from './fireStage'
 import type { Camper } from './useCampfire'
+import './campfire.css'
 
 /** 5つの席の位置（シーンの幅・高さに対する％）。flip は焚き火の方を向かせるための左右反転 */
 const SEATS = [
@@ -57,7 +59,8 @@ export function Campfire({
   todaySec,
   onOpenCollection,
 }: Props) {
-  const now = useNow()
+  // 「3時間前」などは1分ごとの更新で十分。挑戦中の秒の表示は QuestingTime だけが毎秒更新する
+  const now = useNow(60_000)
 
   return (
     <div className="camp-scene">
@@ -107,9 +110,7 @@ export function Campfire({
               {c.status === 'questing' ? (
                 <>
                   <span className="status">{c.questTitle ?? 'クエスト'}に挑戦中</span>
-                  <span className="status time">
-                    {formatDuration(c.questStartedAt ? (now - Date.parse(c.questStartedAt)) / 1000 : 0)}
-                  </span>
+                  <QuestingTime startedAt={c.questStartedAt} />
                 </>
               ) : (
                 <span className="status">{camperStatusText(c, now)}</span>
@@ -127,11 +128,19 @@ export function Campfire({
   )
 }
 
+/** 挑戦中の人の経過時間。ここだけ毎秒描き直す（焚き火全体を毎秒描き直さないように） */
+function QuestingTime({ startedAt }: { startedAt: string | null }) {
+  const now = useNow()
+  return (
+    <span className="status time">{formatDuration(startedAt ? (now - Date.parse(startedAt)) / 1000 : 0)}</span>
+  )
+}
+
 type SpotProps = {
   slot: DecorSlot
   itemId: string | undefined
   items: Map<string, UserItem>
-  style: React.CSSProperties
+  style: CSSProperties
   onOpen: () => void
   className?: string
 }

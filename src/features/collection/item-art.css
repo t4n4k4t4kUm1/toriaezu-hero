@@ -1,0 +1,11 @@
+/* アイテムの絵：レベル2でキラキラ、レベル3で光る */
+.item-art .sparkles {
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.item-art.lv3 {
+  filter: drop-shadow(0 0 6px #ffe48a) drop-shadow(0 3px 0 #0005);
+}

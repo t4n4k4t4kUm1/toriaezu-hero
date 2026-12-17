@@ -1,6 +1,7 @@
 // 左上の「フレンド／みんな」アイコンと、その一覧
 // （フレンド機能ができるまでは「最近来たみんな」を表示する）
 import { useState } from 'react'
+import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { useNow } from '../../lib/time'
 import { camperStatusText } from './camperStatus'
@@ -13,13 +14,12 @@ type Props = {
 
 export function PeoplePanel({ onlineOthers, hiddenQuestingCount }: Props) {
   const [open, setOpen] = useState(false)
-  const now = useNow()
   const questingCount = onlineOthers.filter((c) => c.status === 'questing').length
 
   return (
     <>
       <button className="icon-tile" onClick={() => setOpen(true)} aria-label="みんなの様子">
-        <span aria-hidden="true">👥</span>
+        <Icon name="people" size={30} />
         {/* 開かなくても「誰かががんばっている」ことが分かるように、挑戦中の人数をバッジで出す */}
         {questingCount > 0 && <span className="tile-badge">{questingCount}人が挑戦中</span>}
       </button>
@@ -38,17 +38,25 @@ export function PeoplePanel({ onlineOthers, hiddenQuestingCount }: Props) {
           {onlineOthers.length === 0 ? (
             <p className="muted">今はほかに誰もいないみたい。</p>
           ) : (
-            <ul className="card-list">
-              {onlineOthers.map((c) => (
-                <li key={c.id} className={`card camper-row ${c.status}`}>
-                  <span className="card-title">{c.name}</span>
-                  <span className="camper-status small">{camperStatusText(c, now)}</span>
-                </li>
-              ))}
-            </ul>
+            <PeopleList people={onlineOthers} />
           )}
         </Modal>
       )}
     </>
+  )
+}
+
+/** 一覧（開いている間だけ、毎秒の時刻で描き直す） */
+function PeopleList({ people }: { people: Camper[] }) {
+  const now = useNow()
+  return (
+    <ul className="card-list">
+      {people.map((c) => (
+        <li key={c.id} className={`card camper-row ${c.status}`}>
+          <span className="card-title">{c.name}</span>
+          <span className="camper-status small">{camperStatusText(c, now)}</span>
+        </li>
+      ))}
+    </ul>
   )
 }

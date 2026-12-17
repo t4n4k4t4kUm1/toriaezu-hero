@@ -1,0 +1,153 @@
+/* ホーム（焚き火）の画面 */
+.home {
+  /* 背の低いPC画面でも、ボタンまで1画面に収まるように幅を絞る */
+  max-width: min(560px, calc((100dvh - 300px) / 1.12));
+  min-width: min(340px, 100%);
+  margin: 0 auto;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  overflow: hidden;
+  color: var(--text);
+  /* 空だけのグラデーション（地面はシーンの中で描く） */
+  background: radial-gradient(ellipse at 50% 85%, #3b2f3e 0%, transparent 55%),
+    linear-gradient(#141a36, #2a3463 60%, #34406e);
+}
+
+/* 上の段：左にみんなの様子、右に図鑑・クエスト一覧・設定 */
+.home-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.home-top-right {
+  display: flex;
+  gap: 6px;
+}
+.icon-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.tile-badge {
+  position: absolute;
+  top: -10px;
+  left: 30px;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+}
+.tile-count {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  font-weight: bold;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 空：左に夜空の飾り、真ん中に今日の焚き火、右に今日の予約の看板 */
+.sky {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  margin-top: 10px;
+}
+.today-chip {
+  flex: 1;
+  min-width: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  color: inherit;
+  text-shadow: 0 1px 2px #000;
+}
+.today-label {
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+.today-value {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.today-arrow {
+  stroke: var(--gold);
+  margin-left: 1px;
+}
+.signboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: #ebc896;
+  color: var(--ink);
+  box-shadow: 0 10px 0 -6px #c99a63; /* 看板の柱っぽく */
+}
+.signboard.glow {
+  background: #ffe08a;
+  animation: sign-glow 2.4s ease-in-out infinite;
+}
+@keyframes sign-glow {
+  0%, 100% { box-shadow: 0 10px 0 -6px #c99a63, 0 0 0 0 #ffd36b00; }
+  50% { box-shadow: 0 10px 0 -6px #c99a63, 0 0 18px 4px #ffd36baa; }
+}
+.sign-title {
+  font-size: 0.8rem;
+}
+.sign-count {
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+/* 下の段：大きなボタン2つ（親指が届く位置） */
+.home-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.home-buttons button {
+  font-size: 0.95rem;
+  padding: 14px 6px;
+  white-space: nowrap;
+  border-width: 3px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.home-buttons button.primary {
+  background: var(--green);
+}

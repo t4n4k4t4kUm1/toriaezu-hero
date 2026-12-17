@@ -1,5 +1,6 @@
 // 初めて来た人に名前を入力してもらう画面
 import { useState, type FormEvent } from 'react'
+import { friendlyError } from '../../lib/errors'
 
 type Props = {
   onSubmit: (name: string) => Promise<void>
@@ -21,7 +22,7 @@ export function NameForm({ onSubmit }: Props) {
     try {
       await onSubmit(trimmed)
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(friendlyError(err))
       setSending(false)
     }
   }
@@ -40,7 +41,7 @@ export function NameForm({ onSubmit }: Props) {
       <button type="submit" disabled={!canSubmit}>
         {sending ? '準備中…' : '冒険をはじめる'}
       </button>
-      {error && <p className="error">エラー：{error}</p>}
+      {error && <p className="error">{error}</p>}
     </form>
   )
 }
