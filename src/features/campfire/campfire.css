@@ -50,6 +50,12 @@
 .seat.questing .avatar {
   filter: brightness(0.55); /* 挑戦中＝クエストに出かけていて、ここにはいない */
 }
+.seat.offline .avatar {
+  filter: brightness(0.5) saturate(0.7); /* オフライン＝寝ている絵を薄暗く（焚き火の明かりが届いていない感じ） */
+}
+.seat.offline .nameplate {
+  opacity: 0.6; /* 名前と状態の文字も、少し控えめに */
+}
 .nameplate {
   display: flex;
   flex-direction: column;

@@ -3,7 +3,7 @@
 
 export const AVATAR_IMG = {
   sit: '/assets/user-sit.webp', // オンライン・挑戦中（挑戦中は薄暗くして表示）
-  sleep: '/assets/user-sleep.webp', // オフライン
+  sleep: '/assets/user-sleep.webp', // オフライン（薄暗くして表示）
 }
 
 export type MonsterState = 'normal' | 'pressed' | 'surrender'
